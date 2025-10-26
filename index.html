@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StockPulse - Inventory & Sales Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  /* Reset and base */
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    color: #444;
+  }
+  header {
+    background: rgba(33, 37, 41, 0.9);
+    color: #fff;
+    padding: 1.5rem;
+    position: sticky;
+    top: 0;
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.8rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    z-index: 10;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 1.5rem auto 3rem;
+    background: #fff;
+    border-radius: 16px;
+    padding: 2rem 3rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  }
+  h2 {
+    color: #2575fc;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    letter-spacing: 0.03em;
+  }
+  .section {
+    margin-bottom: 3rem;
+  }
+  .flex-row {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .card {
+    background: #f9fafc;
+    border-radius: 12px;
+    flex: 1 1 350px;
+    padding: 1.8rem 2rem;
+    box-shadow: 0 8px 20px rgba(37, 117, 252, 0.25);
+    transition: box-shadow 0.3s ease;
+  }
+  .card:hover {
+    box-shadow: 0 12px 30px rgba(37, 117, 252, 0.40);
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    color: #3a3f58;
+  }
+  input[type=text], input[type=number] {
+    width: 100%;
+    padding: 0.65rem 1rem;
+    border-radius: 10px;
+    border: 2px solid #ddd;
+    font-size: 1rem;
+    outline-offset: 2px;
+    transition: border-color 0.25s ease;
+  }
+  input[type=text]:focus, input[type=number]:focus {
+    border-color: #2575fc;
+    box-shadow: 0 0 8px rgba(37,117,252,0.25);
+  }
+  button {
+    background: #2575fc;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 0.8rem 2rem;
+    margin-top: 1.3rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(37,117,252,0.4);
+    transition: background-color 0.3s ease, transform 0.15s ease;
+  }
+  button:hover {
+    background: #1d5fdb;
+    transform: scale(1.05);
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    font-size: 0.95rem;
+  }
+  thead th {
+    color: #2575fc;
+    font-weight: 700;
+    padding: 10px 12px;
+    text-align: center;
+    border-bottom: 3px solid #2575fc;
+  }
+  tbody tr {
+    background: #e9f0ff;
+    transition: background-color 0.3s ease;
+    border-radius: 12px;
+  }
+  tbody tr:hover {
+    background: #d0dcff;
+  }
+  tbody td {
+    text-align: center;
+    padding: 10px 12px;
+  }
+  tbody td:first-child, thead th:first-child {
+    text-align: left;
+    padding-left: 18px;
+  }
+  .low-stock {
+    font-weight: 700;
+    color: #e63946;
+  }
+  tfoot th {
+    background: none;
+    font-weight: 700;
+    border: none;
+    font-size: 1.05rem;
+    padding-top: 12px;
+    color: #2575fc;
+  }
+  tfoot td {
+    font-weight: 700;
+    color: #1a2a6c;
+    font-size: 1.05rem;
+    padding-top: 12px;
+  }
+  @media (max-width: 850px) {
+    .card {
+      flex: 1 1 100%;
+    }
+  }
+  .chart-wrapper {
+    padding: 1.5rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(37, 117, 252, 0.3);
+  }
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  StockPulse - Inventory & Sales Reporting Dashboard
+</header>
+
+<div class="container">
+  <section class="section">
+    <h2>Manage Inventory</h2>
+    <div class="flex-row">
+      <div class="card">
+        <form id="inventory-form" title="Add a new item or update existing quantity">
+          <label for="itemName">Item Name <span title="Enter the product name">🛈</span></label>
+          <input type="text" id="itemName" required placeholder="Enter product name" autocomplete="off" />
+          <label for="sku">SKU <span title="Stock Keeping Unit">🛈</span></label>
+          <input type="text" id="sku" required placeholder="Enter unique SKU" autocomplete="off" />
+          <label for="quantity">Quantity <span title="Current stock quantity">🛈</span></label>
+          <input type="number" id="quantity" min="0" required placeholder="Enter quantity" />
+          <button type="submit">Add / Update Item</button>
+        </form>
+      </div>
+      <div class="card table-wrapper">
+        <h3 style="color:#2575fc; margin-bottom:12px;">Current Inventory</h3>
+        <table id="inventory-table">
+          <thead>
+            <tr>
+              <th>Item Name</th>
+              <th>SKU</th>
+              <th>Quantity</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Record Sales</h2>
+    <div class="flex-row">
+      <div class="card">
+        <form id="sales-form" title="Record a sale for an existing product SKU">
+          <label for="saleSku">SKU <span title="Product SKU">🛈</span></label>
+          <input type="text" id="saleSku" required placeholder="Enter product SKU" autocomplete="off" />
+          <label for="saleQty">Quantity Sold <span title="Number of units sold">🛈</span></label>
+          <input type="number" id="saleQty" min="1" required placeholder="Enter quantity sold" />
+          <label for="salePrice">Sale Price per Unit (₹) <span title="Price per unit sold">🛈</span></label>
+          <input type="number" id="salePrice" min="0.01" step="0.01" required placeholder="₹0.00" />
+          <button type="submit">Add Sale</button>
+        </form>
+      </div>
+      <div class="card table-wrapper">
+        <h3 style="color:#2575fc; margin-bottom:12px;">Sales Records</h3>
+        <table id="sales-table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Quantity Sold</th>
+              <th>Sale Price (₹)</th>
+              <th>Total Revenue (₹)</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot>
+            <tr>
+              <th colspan="3" style="text-align:right">Total Revenue:</th>
+              <td colspan="2" id="totalRevenue">₹0.00</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Sales & Inventory Overview</h2>
+    <div class="flex-row">
+      <div class="card chart-wrapper">
+        <canvas id="inventoryChart"></canvas>
+      </div>
+      <div class="card chart-wrapper">
+        <canvas id="salesChart"></canvas>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Data from local storage
+  let inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+  let sales = JSON.parse(localStorage.getItem('sales')) || [];
+
+  const inventoryForm = document.getElementById('inventory-form');
+  const salesForm = document.getElementById('sales-form');
+  const inventoryTableBody = document.querySelector('#inventory-table tbody');
+  const salesTableBody = document.querySelector('#sales-table tbody');
+  const totalRevenueEl = document.getElementById('totalRevenue');
+
+  function saveData() {
+    localStorage.setItem('inventory', JSON.stringify(inventory));
+    localStorage.setItem('sales', JSON.stringify(sales));
+  }
+
+  function renderInventory() {
+    inventoryTableBody.innerHTML = '';
+    inventory.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${item.name}</td>
+        <td>${item.sku}</td>
+        <td class="${item.quantity < 5 ? 'low-stock' : ''}">${item.quantity}</td>
+      `;
+      inventoryTableBody.appendChild(tr);
+    });
+  }
+
+  function renderSales() {
+    salesTableBody.innerHTML = '';
+    let totalRevenue = 0;
+    sales.forEach(sale => {
+      const revenue = sale.qty * sale.price;
+      totalRevenue += revenue;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${sale.sku}</td>
+        <td>${sale.qty}</td>
+        <td>₹${sale.price.toFixed(2)}</td>
+        <td>₹${revenue.toFixed(2)}</td>
+        <td>${new Date(sale.date).toLocaleDateString()}</td>
+      `;
+      salesTableBody.appendChild(tr);
+    });
+    totalRevenueEl.textContent = `₹${totalRevenue.toFixed(2)}`;
+  }
+
+  // Chart for inventory
+  const inventoryCtx = document.getElementById('inventoryChart').getContext('2d');
+  let inventoryChart = new Chart(inventoryCtx, {
+    type: 'bar',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Quantity',
+        backgroundColor: '#2575fc',
+        borderRadius: 5,
+        data: []
+      }]
+    },
+    options: {
+      responsive: true,
+      animation: { duration: 700 },
+      scales: {
+        y: { beginAtZero: true }
+      },
+      plugins: {
+        legend: { display: true, labels: { font: { size: 14, weight: 'bold' } } }
+      },
+      layout: { padding: 10 }
+    }
+  });
+
+  // Chart for sales revenue
+  const salesCtx = document.getElementById('salesChart').getContext('2d');
+  let salesChart = new Chart(salesCtx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Daily Revenue (₹)',
+        fill: true,
+        backgroundColor: 'rgba(37,117,252,0.24)',
+        borderColor: '#2575fc',
+        borderWidth: 3,
+        pointRadius: 4,
+        pointHoverRadius: 7,
+        tension: 0.25,
+        data: []
+      }]
+    },
+    options: {
+      responsive: true,
+      animation: { duration: 900 },
+      scales: {
+        y: { beginAtZero: true },
+        x: {
+          ticks: { autoSkip: true, maxTicksLimit: 6 },
+          title: { display: true, text: 'Date' }
+        }
+      },
+      plugins: {
+        legend: { display: true, labels: { font: { size: 14, weight: 'bold' } } },
+        tooltip: { mode: 'index', intersect: false }
+      },
+      interaction: { mode: 'nearest', axis: 'x', intersect: false },
+      layout: { padding: 15 }
+    }
+  });
+
+  function updateInventoryChart() {
+    inventoryChart.data.labels = inventory.map(item => item.name);
+    inventoryChart.data.datasets[0].data = inventory.map(item => item.quantity);
+    inventoryChart.update();
+  }
+
+  function updateSalesChart() {
+    const revenueByDate = {};
+    sales.forEach(sale => {
+      const d = new Date(sale.date);
+      const dateStr = d.toISOString().split('T')[0];
+      revenueByDate[dateStr] = (revenueByDate[dateStr] || 0) + sale.qty * sale.price;
+    });
+    const sortedDates = Object.keys(revenueByDate).sort();
+    salesChart.data.labels = sortedDates;
+    salesChart.data.datasets[0].data = sortedDates.map(date => revenueByDate[date]);
+    salesChart.update();
+  }
+
+  inventoryForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('itemName').value.trim();
+    const sku = document.getElementById('sku').value.trim();
+    const qty = parseInt(document.getElementById('quantity').value, 10);
+    if (!name || !sku || qty < 0) return;
+    const existing = inventory.find(i => i.sku === sku);
+    if (existing) {
+      existing.quantity = qty;
+      existing.name = name; // allow updating name too
+    } else {
+      inventory.push({ name, sku, quantity: qty });
+    }
+    saveData();
+    renderInventory();
+    updateInventoryChart();
+    inventoryForm.reset();
+  });
+
+  salesForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const sku = document.getElementById('saleSku').value.trim();
+    const qty = parseInt(document.getElementById('saleQty').value, 10);
+    const price = parseFloat(document.getElementById('salePrice').value);
+    if (!sku || qty <= 0 || price <= 0) return;
+    const item = inventory.find(i => i.sku === sku);
+    if (!item) {
+      alert('SKU not found in inventory.');
+      return;
+    }
+    if (item.quantity < qty) {
+      alert('Insufficient stock for this sale.');
+      return;
+    }
+    item.quantity -= qty;
+    sales.push({ sku, qty, price, date: new Date().toISOString() });
+    saveData();
+    renderInventory();
+    renderSales();
+    updateInventoryChart();
+    updateSalesChart();
+    salesForm.reset();
+  });
+
+  // Initial render
+  renderInventory();
+  renderSales();
+  updateInventoryChart();
+  updateSalesChart();
+</script>
+
+</body>
+</html>
