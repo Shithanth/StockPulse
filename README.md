@@ -1,7 +1,10 @@
-StockPulse
-[![GitHub Pages](https://img.shields.io/badge/View%20Live-StockPulse-blue(https://shithanth.github
+
 
 StockPulse is a modern, responsive web dashboard for managing inventory and tracking sales. Built entirely in HTML, CSS, and JavaScript, it enables users to record inventory, track sales, and visualize business data through interactive charts – all without the need for a backend or database.
+Live Demo
+💻 Try it now:
+https://shithanth.github.io/StockPulse/
+
 
 Features
 Add & Update Inventory:
@@ -19,9 +22,6 @@ Sleek, mobile-friendly design using Poppins font, soft gradients, cards, and sub
 Data Persistence:
 Inventory and sales data are saved in browser local storage for offline and persistent usage.
 
-Live Demo
-💻 Try it now:
-https://shithanth.github.io/StockPulse/
 
 Getting Started
 1. Clone the Repository
